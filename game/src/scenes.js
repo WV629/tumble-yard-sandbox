@@ -38,9 +38,10 @@ export function stageScene(name, world) {
     world.spawnBoulder(1500, 700, 26);
     runFor(world, 1.5);
     // One modest blast at the castle's left foot: the left turrets go, the
-    // right side still stands, the flag is coming down.
+    // right side still stands, the flag is coming down. Caught 0.55 s after
+    // the blast, while debris and smoke are still in the air.
     world.explodeAt(1790, 870, 100, 16);
-    runFor(world, 0.8);
+    runFor(world, 0.55);
     world.addScore(80, 1850, 620, 'DEMOLITION');
     return {
       cam: [1300, 380, 2380, 980],
@@ -90,8 +91,10 @@ export function stageScene(name, world) {
   rocket.data.thrust = 0.42;
   world.spawnBalloon(900, 750);
   world.spawnBalloon(1900, 720);
-  world.spawnTNT(1350, 860);
-  world.spawnCrate(700, 820);
+  // Crate and TNT sit off the truck's driving lane (it crosses the bridge
+  // from x=560); boxes block wheels, so they live by the tower and castle.
+  world.spawnTNT(2100, 860);
+  world.spawnCrate(250, 820);
   world.spawnBoulder(1750, 820, 26);
   runFor(world, 1.6);
   rocket.data.thrust = 0.278;
