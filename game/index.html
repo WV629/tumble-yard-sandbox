@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TumbleYard — Physics Sandbox</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #1c2733; color: #eef3f6;
+    display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 8px 14px; background: #22303d; border-bottom: 3px solid #f5c518;
+    flex: 0 0 auto;
+  }
+  .logo { font-size: 26px; font-weight: 900; letter-spacing: 1px; color: #ffd94d; }
+  .logo span { color: #7ec3ee; }
+  .logo small { display: block; font-size: 10px; letter-spacing: 3px; color: #9fb4c8; font-weight: 700; }
+  select {
+    font: inherit; font-weight: 700; padding: 7px 9px; border-radius: 8px;
+    border: 2px solid #3a4c5e; background: #2c3e4f; color: #fff; cursor: pointer;
+  }
+  .stat {
+    background: #2c3e4f; border: 2px solid #3a4c5e; border-radius: 8px;
+    padding: 6px 12px; font-weight: 800; font-size: 17px; white-space: nowrap;
+  }
+  .stat small { display: block; font-size: 10px; color: #9fb4c8; font-weight: 700; letter-spacing: 1px; }
+  .stat.score { color: #ffd94d; }
+  .stat.budget { color: #8fe388; }
+  .stat.stars { color: #ff9d5c; }
+  header .spacer { flex: 1; }
+  header button {
+    font: inherit; font-weight: 800; padding: 8px 13px; border-radius: 8px;
+    border: 2px solid #3a4c5e; background: #33506a; color: #fff; cursor: pointer;
+  }
+  header button:hover { background: #3d5f7d; }
+  #wrap { flex: 1; display: flex; min-height: 0; }
+  #toolbar {
+    flex: 0 0 168px; background: #22303d; padding: 10px 8px;
+    display: flex; flex-direction: column; gap: 7px; overflow-y: auto;
+  }
+  #toolbar h2, #goals-panel h2 {
+    font-size: 12px; letter-spacing: 2px; color: #9fb4c8; margin: 2px 4px 4px;
+  }
+  .tool {
+    display: flex; align-items: center; gap: 8px; text-align: left;
+    font: inherit; font-weight: 700; font-size: 14px; color: #eef3f6;
+    background: #2c3e4f; border: 2px solid #3a4c5e; border-radius: 9px;
+    padding: 8px 9px; cursor: pointer;
+  }
+  .tool:hover { border-color: #7ec3ee; }
+  .tool.active { background: #f5c518; color: #222; border-color: #ffd94d; }
+  .tool.active .tkey { background: #222; color: #ffd94d; }
+  .tkey {
+    flex: 0 0 22px; height: 22px; border-radius: 6px; background: #3a4c5e;
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 900;
+  }
+  .tlabel { flex: 1; }
+  .tcost { font-size: 12px; color: #8fe388; font-weight: 800; }
+  .tool.active .tcost { color: #1d7a34; }
+  #stage { flex: 1; position: relative; min-width: 0; background: #0e1620; }
+  #game { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  #drive-controls {
+    position: absolute; right: 14px; bottom: 12px; display: flex; gap: 10px; z-index: 5;
+  }
+  #drive-controls button {
+    font: inherit; font-weight: 900; font-size: 16px; padding: 12px 20px;
+    border-radius: 12px; border: 3px solid rgba(0,0,0,0.35); cursor: pointer; color: #fff;
+  }
+  #drive-btn { background: #1d7a34; }
+  #launch-btn { background: #c0392b; }
+  #drive-controls button:active { transform: translateY(2px); }
+  #goals-panel {
+    flex: 0 0 250px; background: #22303d; padding: 12px; overflow-y: auto;
+  }
+  #challenge-name { font-size: 19px; font-weight: 900; color: #ffd94d; margin-bottom: 4px; }
+  #challenge-brief { font-size: 13.5px; line-height: 1.45; color: #c8d6e2; margin-bottom: 12px; }
+  #goals { list-style: none; }
+  #goals li {
+    background: #2c3e4f; border: 2px solid #3a4c5e; border-radius: 8px;
+    padding: 9px 10px; margin-bottom: 8px; font-size: 14.5px; font-weight: 700;
+  }
+  #goals li.done { border-color: #58a34c; color: #8fe388; text-decoration: line-through; }
+  #message {
+    margin-top: 10px; font-size: 14px; font-weight: 800; color: #ffd94d;
+    min-height: 20px; line-height: 1.35;
+  }
+  #howto { margin-top: 14px; font-size: 12.5px; line-height: 1.6; color: #9fb4c8; }
+  #howto b { color: #eef3f6; }
+  footer {
+    flex: 0 0 auto; display: flex; gap: 16px; align-items: center;
+    padding: 6px 14px; background: #18222d; font-size: 13px; color: #9fb4c8;
+    border-top: 2px solid #2c3e4f;
+  }
+  footer b { color: #eef3f6; }
+  #caption { color: #ffd94d; font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">TUMBLE<span>YARD</span><small>PHYSICS SANDBOX</small></div>
+  <select id="challenge-pick" title="Challenge"></select>
+  <div class="stat score"><small>SCORE</small><span id="score">0 pts</span></div>
+  <div class="stat budget"><small>BUDGET</small><span id="budget">$1000 left</span></div>
+  <div class="stat stars"><small>STARS</small><span id="stars">☆☆☆</span></div>
+  <div class="spacer"></div>
+  <button id="pause-btn">❚❚ Pause</button>
+  <button id="reset-btn">↺ Reset</button>
+  <button id="sound-btn">Sound: on</button>
+</header>
+<div id="wrap">
+  <aside id="toolbar"><h2>BUILD / SPAWN</h2></aside>
+  <div id="stage">
+    <canvas id="game"></canvas>
+    <div id="drive-controls">
+      <button id="drive-btn">▶ DRIVE (hold)</button>
+      <button id="launch-btn">▲ LAUNCH (hold)</button>
+    </div>
+  </div>
+  <aside id="goals-panel">
+    <h2>CHALLENGE</h2>
+    <div id="challenge-name">Free Sandbox</div>
+    <div id="challenge-brief"></div>
+    <h2>GOALS</h2>
+    <ul id="goals"></ul>
+    <div id="message"></div>
+    <div id="howto">
+      <b>Drag</b> with a beam tool to build. <b>Click</b> to spawn props.<br>
+      <b>Grab</b> drags parts around. <b>Detonate</b> blows things up.<br>
+      Right-drag or <b>Space+drag</b> pans, mouse wheel zooms.<br>
+      <b>1–0</b> switch tools, <b>P</b> pause, <b>R</b> reset.
+    </div>
+  </aside>
+</div>
+<footer>
+  <span><b>Drag</b> to build beams &amp; ropes</span>
+  <span><b>Hold DRIVE</b> to roll trucks</span>
+  <span><b>Hold LAUNCH</b> to fire rockets</span>
+  <span id="caption"></span>
+</footer>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
