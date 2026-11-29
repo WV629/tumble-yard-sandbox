@@ -162,7 +162,7 @@ export class Renderer {
       ctx.font = 'bold 16px sans-serif';
       ctx.fillText('▲ REACH THIS LINE — BUILD A TOWER ▲', x, y - 10);
     } else if (ch.id === 'rocket') {
-      const [x, y] = this.toScreen(400, 200);
+      const [x, y] = this.toScreen(520, 200);
       ctx.strokeStyle = '#7a5fd0';
       ctx.setLineDash([8, 6]);
       ctx.lineWidth = 3;
